@@ -3,6 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preload" as="image" href="loader_main_page.png" fetchpriority="high" />
+    <link rel="preload" as="image" href="shLogo.png" fetchpriority="high" />
     <title>Serving Humanity Welfare Foundation</title>
     <style>
       /* ===== LOADER ===== */
@@ -15,16 +17,45 @@
         align-items: center;
         justify-content: center;
         gap: 28px;
-        background:
-          linear-gradient(rgb(41 10 231 / 30%), rgb(255 255 255 / 70%)),
-          url(loader_main_page.png) center 12% / cover no-repeat;
+        overflow: hidden;
+        background: #062f42;
         transition:
           opacity 0.6s ease,
           visibility 0.6s ease;
       }
+      /* Full-screen background image (HTML img element) */
+      .sh-loader-bg {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: cover;
+        object-position: center 12%;
+      }
+
+      #sh-loader::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background: linear-gradient(
+          rgb(41 10 231 / 30%),
+          rgb(255 255 255 / 70%)
+        );
+        pointer-events: none;
+      }
+
       #sh-loader.hide {
         opacity: 0;
         visibility: hidden;
+      }
+
+      .sh-stage,
+      .sh-text {
+        position: relative;
+        z-index: 2;
       }
 
       .sh-stage {
@@ -169,6 +200,15 @@
   <body class="sh-loading">
     <!-- ===== LOADER HTML ===== -->
     <div id="sh-loader" role="status" aria-live="polite">
+      <img
+        class="sh-loader-bg"
+        src="loader_main_page.png"
+        alt=""
+        fetchpriority="high"
+        loading="eager"
+        decoding="sync"
+      />
+
       <div class="sh-stage">
         <svg class="sh-ring" viewBox="0 0 260 260" aria-hidden="true">
           <defs>
@@ -218,48 +258,112 @@
         var hand = document.getElementById("shHand");
         var percent = document.getElementById("shPercent");
 
-        var MIN_TIME = 2000; // kam az kam itni der (ms) loader dikhe
-        var R = 122,
-          C = 2 * Math.PI * R; // ring ki lambai
+        if (!loader || !logo || !bar || !hand || !percent) return;
+
+        var MIN_TIME = 2000;
+        var R = 122;
+        var C = 2 * Math.PI * R;
+        var start = performance.now();
+
         bar.style.strokeDasharray = C;
         bar.style.strokeDashoffset = C;
 
-        var pageLoaded = false;
-        var p = 0; // 0 se 100
-        var start = performance.now();
+        var progress = 0;
+        var readyToFinish = false;
+        var finished = false;
 
-        window.addEventListener("load", function () {
-          pageLoaded = true;
-        });
-
-        function render(v) {
-          logo.style.setProperty("--p", v); // logo khulta hai
-          bar.style.strokeDashoffset = C * (1 - v / 100); // ring banti hai
-          hand.style.transform = "rotate(" + (180 - v * 3.6) + "deg)"; // sui ghoomti hai
-          percent.textContent = Math.round(v) + "%";
+        function render(value) {
+          var shownValue = Math.floor(value);
+          logo.style.setProperty("--p", value);
+          bar.style.strokeDashoffset = C * (1 - value / 100);
+          hand.style.transform = "rotate(" + (180 - value * 3.6) + "deg)";
+          percent.textContent = shownValue + "%";
         }
 
         function finish() {
+          if (finished) return;
+          finished = true;
+          progress = 100;
+          render(progress);
+
           loader.classList.add("hide");
           document.body.classList.remove("sh-loading");
+
           setTimeout(function () {
             loader.remove();
           }, 700);
         }
 
-        function tick(now) {
-          var timeP = Math.min(100, ((now - start) / MIN_TIME) * 100);
-          var cap = pageLoaded ? 100 : 90; // page load na ho to 90% par ruk jaye
-          var target = Math.min(timeP, cap);
-          p = Math.min(target, p + 1.5); // smooth barhe
-          render(p);
+        function waitForImage(img) {
+          if (!img) return Promise.resolve();
 
-          if (p >= 100) {
-            setTimeout(finish, 250);
-            return;
+          if (img.complete) {
+            return img.decode
+              ? img.decode().catch(function () {})
+              : Promise.resolve();
           }
+
+          return new Promise(function (resolve) {
+            img.addEventListener("load", function () {
+              if (img.decode) {
+                img.decode().catch(function () {}).finally(resolve);
+              } else {
+                resolve();
+              }
+            }, { once: true });
+
+            img.addEventListener("error", resolve, { once: true });
+          });
+        }
+
+        var imagesReady = Promise.all([
+          waitForImage(loader.querySelector(".sh-loader-bg")),
+          waitForImage(loader.querySelector(".sh-logo")),
+          waitForImage(loader.querySelector(".sh-ghost"))
+        ]);
+
+        var pageReady = new Promise(function (resolve) {
+          if (document.readyState === "complete") {
+            resolve();
+          } else {
+            window.addEventListener("load", resolve, { once: true });
+          }
+        });
+
+        var minimumTime = new Promise(function (resolve) {
+          var remaining = Math.max(
+            0,
+            MIN_TIME - (performance.now() - start)
+          );
+          setTimeout(resolve, remaining);
+        });
+
+        Promise.all([imagesReady, pageReady, minimumTime]).then(function () {
+          readyToFinish = true;
+        });
+
+        function tick() {
+          if (finished) return;
+
+          if (readyToFinish) {
+            progress += (100 - progress) * 0.08;
+
+            if (progress >= 99.5) {
+              finish();
+              return;
+            }
+          } else {
+            // Page load hone tak 90% ke qareeb smoothly move karega.
+            // Ready hote hi 90 se 100 tak bhi smoothly complete hoga.
+            progress += (90 - progress) * 0.0025;
+            progress = Math.min(progress, 90);
+          }
+
+          render(progress);
           requestAnimationFrame(tick);
         }
+
+        render(0);
         requestAnimationFrame(tick);
       })();
     </script>
