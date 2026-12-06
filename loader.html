@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ur">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Serving Humanity Welfare Foundation</title>
+    <style>
+      /* ===== LOADER ===== */
+      #sh-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 28px;
+        background:
+          linear-gradient(rgb(41 10 231 / 30%), rgb(255 255 255 / 70%)),
+          url(loader_main_page.png) center 12% / cover no-repeat;
+        transition:
+          opacity 0.6s ease,
+          visibility 0.6s ease;
+      }
+      #sh-loader.hide {
+        opacity: 0;
+        visibility: hidden;
+      }
+
+      .sh-stage {
+        position: relative;
+        width: min(260px, 62vw);
+        aspect-ratio: 1;
+      }
+
+      /* Logo: conic mask se ghari ki sui ki tarah khulta hai */
+      .sh-logo {
+        position: absolute;
+        inset: 9%;
+        width: 82%;
+        height: 82%;
+        object-fit: contain;
+        --p: 0;
+        -webkit-mask-image: conic-gradient(
+          from 0deg,
+          #000 calc(var(--p) * 1%),
+          transparent 0
+        );
+        mask-image: conic-gradient(
+          from 0deg,
+          #000 calc(var(--p) * 1%),
+          transparent 0
+        );
+      }
+
+      /* Halka sa dhundla (ghost) logo taake shape pehle se nazar aaye */
+      .sh-ghost {
+        position: absolute;
+        inset: 9%;
+        width: 82%;
+        height: 82%;
+        object-fit: contain;
+        opacity: 0.08;
+        filter: grayscale(1);
+      }
+
+      /* Sunehri ring jo khud ko banati hai */
+      .sh-ring {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        transform: rotate(-90deg);
+      }
+      .sh-ring circle {
+        fill: none;
+        stroke-linecap: round;
+      }
+      .sh-ring .track {
+        stroke: #f1e8cc;
+        stroke-width: 3;
+      }
+      .sh-ring .bar {
+        stroke: url(#shGold);
+        stroke-width: 5;
+      }
+
+      /* Ghari ki sui */
+      .sh-hand {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 3px;
+        height: 50%;
+        margin-left: -1.5px;
+        transform-origin: 50% 0;
+        transform: rotate(180deg); /* JS isay update karta hai */
+      }
+      .sh-hand::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 100%;
+        background: linear-gradient(to top, #c9a227, rgba(201, 162, 39, 0));
+        border-radius: 3px;
+      }
+      .sh-dot {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 10px;
+        height: 10px;
+        margin: -5px 0 0 -5px;
+        border-radius: 50%;
+        background: #c9a227;
+        box-shadow:
+          0 0 0 3px #fff,
+          0 0 0 4px #e6d28a;
+      }
+
+      .sh-text {
+        text-align: center;
+        font-family: system-ui, "Segoe UI", Arial, sans-serif;
+      }
+      .sh-percent {
+        font-size: 28px;
+        font-weight: 700;
+        color: #2b4a9b;
+        letter-spacing: 1px;
+      }
+      .sh-label {
+        margin-top: 4px;
+        font-size: 13px;
+        letter-spacing: 3px;
+        color: #6b5602;
+        text-transform: uppercase;
+      }
+
+      /* Loader chal raha ho to page scroll na ho */
+      body.sh-loading {
+        overflow: hidden;
+      }
+
+      /* JS band ho to loader nazar hi na aaye */
+      noscript style {
+        display: none;
+      }
+
+      /* ============ DEMO PAGE (apni website mein is hissay ki zaroorat nahi) ============ */
+      body {
+        margin: 0;
+        font-family: "Segoe UI", Arial, sans-serif;
+      }
+      .demo {
+        padding: 60px 20px;
+        text-align: center;
+      }
+    </style>
+    <noscript
+      ><style>
+        #sh-loader {
+          display: none !important;
+        }
+      </style></noscript
+    >
+  </head>
+  <body class="sh-loading">
+    <!-- ===== LOADER HTML ===== -->
+    <div id="sh-loader" role="status" aria-live="polite">
+      <div class="sh-stage">
+        <svg class="sh-ring" viewBox="0 0 260 260" aria-hidden="true">
+          <defs>
+            <linearGradient id="shGold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#e8cf75" />
+              <stop offset="50%" stop-color="#c9a227" />
+              <stop offset="100%" stop-color="#f3e3a0" />
+            </linearGradient>
+          </defs>
+          <circle class="track" cx="130" cy="130" r="122" />
+          <circle class="bar" cx="130" cy="130" r="122" id="shBar" />
+        </svg>
+
+        <img class="sh-ghost" src="shLogo.png" alt="" />
+        <img
+          class="sh-logo"
+          id="shLogo"
+          src="shLogo.png"
+          alt="Serving Humanity Welfare Foundation"
+        />
+
+        <div class="sh-hand" id="shHand"></div>
+        <div class="sh-dot"></div>
+      </div>
+
+      <div class="sh-text">
+        <div class="sh-percent" id="shPercent">0%</div>
+        <div class="sh-label">Loading</div>
+      </div>
+    </div>
+
+    <!-- ============ DEMO CONTENT ============ -->
+    <div class="demo">
+      <h1>Serving Humanity Welfare Foundation</h1>
+      <p>
+        Ye aap ki website ka asal content hai. Loader khatam hone ke baad ye
+        nazar aayega.
+      </p>
+    </div>
+
+    <!-- ===== LOADER JS ===== -->
+    <script>
+      (function () {
+        var loader = document.getElementById("sh-loader");
+        var logo = document.getElementById("shLogo");
+        var bar = document.getElementById("shBar");
+        var hand = document.getElementById("shHand");
+        var percent = document.getElementById("shPercent");
+
+        var MIN_TIME = 2000; // kam az kam itni der (ms) loader dikhe
+        var R = 122,
+          C = 2 * Math.PI * R; // ring ki lambai
+        bar.style.strokeDasharray = C;
+        bar.style.strokeDashoffset = C;
+
+        var pageLoaded = false;
+        var p = 0; // 0 se 100
+        var start = performance.now();
+
+        window.addEventListener("load", function () {
+          pageLoaded = true;
+        });
+
+        function render(v) {
+          logo.style.setProperty("--p", v); // logo khulta hai
+          bar.style.strokeDashoffset = C * (1 - v / 100); // ring banti hai
+          hand.style.transform = "rotate(" + (180 - v * 3.6) + "deg)"; // sui ghoomti hai
+          percent.textContent = Math.round(v) + "%";
+        }
+
+        function finish() {
+          loader.classList.add("hide");
+          document.body.classList.remove("sh-loading");
+          setTimeout(function () {
+            loader.remove();
+          }, 700);
+        }
+
+        function tick(now) {
+          var timeP = Math.min(100, ((now - start) / MIN_TIME) * 100);
+          var cap = pageLoaded ? 100 : 90; // page load na ho to 90% par ruk jaye
+          var target = Math.min(timeP, cap);
+          p = Math.min(target, p + 1.5); // smooth barhe
+          render(p);
+
+          if (p >= 100) {
+            setTimeout(finish, 250);
+            return;
+          }
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      })();
+    </script>
+  </body>
+</html>
